@@ -867,7 +867,10 @@ function applyMotion(){
     okNow[i] = ok; if(ok) feedsCleared++; dayP+=fp;
     const pct = Math.min(100,(fl/LMAX)*100);
     // spring target for this feeding's bar
-    if(barSprings[i]) barSprings[i].target = pct;
+    if(barSprings[i]){
+      barSprings[i].target = pct;
+      if(firstPaint || reduced()){ barSprings[i].cur = pct; barSprings[i].vel = 0; }
+    }
 
     const crossedUp = ok && prevOk[i] === false;   // strict below→cleared
     const card = feedsEl.children[i];
@@ -880,7 +883,6 @@ function applyMotion(){
       // pre-ignited static: bar at target, no spark/punch/typing/unfurl
       const bar = card.querySelector('.lmeter i');
       if(bar) bar.style.width = pct+'%';
-      if(barSprings[i]){ barSprings[i].cur = pct; barSprings[i].vel = 0; }
     } else if(crossedUp){
       // ONE sharp spark on the actively-crossing line (two-glow ceiling honored
       // because only crossing lines light; all-three only at completion)
