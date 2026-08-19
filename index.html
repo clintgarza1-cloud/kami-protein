@@ -658,6 +658,20 @@ const DB = {
   bonebroth:{n:"Bone broth · 1 cup",            p:9,  l:0.25}
 };
 
+// Legacy saved keys -> current DB keys
+const KEY_MIGRATION = {
+  soymilk: "peamilk",
+  banana: "fruit",
+  soyiso: "pearice",
+  milk: "peamilk",
+  nutyeast: "parm",
+  soyyog: "greek",
+  turkey: "chicken",
+  salmon: "fish",
+  whitefish: "fish",
+  tuna: "fish"
+};
+
 // Dropdown grouping — makes it explicit that veggies are residual extras, not her protein base.
 const CATS = [
   {label:'Protein powder / shake',                       keys:['whey','pearice','peamilk']},
@@ -699,12 +713,16 @@ function load(){
     if(!raw) return;
     const s = JSON.parse(raw);
     if(s && Array.isArray(s.feeds)){
-      // keep saved items but only ones that still exist in DB; preserve name/kind from defaults
-      FEEDS = s.feeds.map((f,i)=>({
-        name: (DEFAULT_FEEDS[i]&&DEFAULT_FEEDS[i].name) || f.name,
-        kind: (DEFAULT_FEEDS[i]&&DEFAULT_FEEDS[i].kind) || f.kind,
-        items: (f.items||[]).filter(k=>DB[k])
-      }));
+      // Always keep default feed count; merge saved entries by index.
+      FEEDS = DEFAULT_FEEDS.map((d,i)=>{
+        const f = (s.feeds[i] && typeof s.feeds[i] === 'object') ? s.feeds[i] : null;
+        const items = (f && Array.isArray(f.items)) ? f.items : d.items;
+        return {
+          name: (d && d.name) || (f && f.name),
+          kind: (d && d.kind) || (f && f.kind),
+          items: (items || []).map(k => KEY_MIGRATION[k] || k).filter(k => DB[k])
+        };
+      });
     }
     if(s && typeof s === 'object'){
       eaaOn = !!s.eaaOn;
